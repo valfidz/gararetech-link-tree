@@ -39,9 +39,51 @@ export const profile = sqliteTable('profile', {
   updatedAt: text('updated_at').notNull()
 })
 
+export const posts = sqliteTable(
+  'posts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    title: text('title').notNull(),
+    slug: text('slug').notNull().unique(),
+    excerpt: text('excerpt').notNull().default(''),
+    metaTitle: text('meta_title'),
+    metaDescription: text('meta_description'),
+    coverImageUrl: text('cover_image_url'),
+    coverImageAlt: text('cover_image_alt'),
+    contentHtml: text('content_html').notNull(),
+    status: text('status').notNull().default('draft'),
+    publishedAt: text('published_at'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull()
+  },
+  (table) => [
+    index('idx_posts_status_published').on(table.status, table.publishedAt)
+  ]
+)
+
+export const postProducts = sqliteTable(
+  'post_products',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    postId: integer('post_id')
+      .notNull()
+      .references(() => posts.id, { onDelete: 'cascade' }),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    sortOrder: integer('sort_order').notNull().default(0)
+  },
+  (table) => [
+    index('idx_post_products_post').on(table.postId, table.sortOrder)
+  ]
+)
+
 export type Category = typeof categories.$inferSelect
 export type NewCategory = typeof categories.$inferInsert
 export type Product = typeof products.$inferSelect
 export type NewProduct = typeof products.$inferInsert
 export type Profile = typeof profile.$inferSelect
 export type NewProfile = typeof profile.$inferInsert
+export type Post = typeof posts.$inferSelect
+export type NewPost = typeof posts.$inferInsert
+export type PostProduct = typeof postProducts.$inferSelect

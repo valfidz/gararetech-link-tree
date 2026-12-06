@@ -63,6 +63,13 @@
           </svg>
         </a>
       </nav>
+
+      <div class="blog-nav-wrap">
+        <NuxtLink to="/blog" class="blog-nav-pill">
+          <span>Baca Artikel &amp; Review</span>
+          <span aria-hidden="true">→</span>
+        </NuxtLink>
+      </div>
     </header>
 
     <!-- Error State jika API gagal (FR Keandalan) -->
@@ -210,16 +217,20 @@ const toggleCategory = (id: number) => {
 }
 
 // Meta Tags & SEO Preview (FR-P6)
+const config = useRuntimeConfig()
+const siteUrl = (config.public.siteUrl || 'https://gararetech.web.id').replace(/\/+$/, '')
 const pageTitle = computed(() => profile.value?.brandName ? `${profile.value.brandName} — Rekomendasi Link Affiliate` : 'Katalog Link Affiliate')
 const pageDescription = computed(() => profile.value?.bio || 'Kumpulan rekomendasi link produk affiliate pilihan terkurasi.')
 const ogImage = computed(() => profile.value?.avatarUrl || '/logo-profile.png')
 
 useHead({
   title: pageTitle,
+  link: [{ rel: 'canonical', href: `${siteUrl}/` }],
   meta: [
     { name: 'description', content: pageDescription },
     { property: 'og:title', content: pageTitle },
     { property: 'og:description', content: pageDescription },
+    { property: 'og:url', content: `${siteUrl}/` },
     { property: 'og:image', content: ogImage },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },
@@ -305,6 +316,29 @@ useHead({
 .social-btn:hover {
   transform: translateY(-2px);
   background-color: #111827;
+}
+
+.blog-nav-wrap {
+  margin-top: 1rem;
+}
+
+.blog-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-accent);
+  color: var(--primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.blog-nav-pill:hover {
+  background-color: var(--primary-accent-hover);
+  transform: translateY(-1px);
 }
 
 /* Accordion Section (FR-P2, FR-P3) */

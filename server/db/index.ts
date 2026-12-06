@@ -108,5 +108,40 @@ export async function ensureTablesExist() {
     // Column already exists
   }
 
+  await db.run(`
+    CREATE TABLE IF NOT EXISTS posts (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      title           TEXT NOT NULL,
+      slug            TEXT NOT NULL UNIQUE,
+      excerpt         TEXT NOT NULL DEFAULT '',
+      meta_title      TEXT,
+      meta_description TEXT,
+      cover_image_url TEXT,
+      cover_image_alt TEXT,
+      content_html    TEXT NOT NULL,
+      status          TEXT NOT NULL DEFAULT 'draft',
+      published_at    TEXT,
+      created_at      TEXT NOT NULL,
+      updated_at      TEXT NOT NULL
+    );
+  `)
+
+  await db.run(`
+    CREATE INDEX IF NOT EXISTS idx_posts_status_published ON posts(status, published_at);
+  `)
+
+  await db.run(`
+    CREATE TABLE IF NOT EXISTS post_products (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      post_id    INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+  `)
+
+  await db.run(`
+    CREATE INDEX IF NOT EXISTS idx_post_products_post ON post_products(post_id, sort_order);
+  `)
+
   _initialized = true
 }

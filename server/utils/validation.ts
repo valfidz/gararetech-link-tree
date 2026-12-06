@@ -86,3 +86,63 @@ export function validateBio(bio: unknown): string {
   }
   return trimmed
 }
+
+export function validatePostTitle(title: unknown): string {
+  if (typeof title !== 'string' || !title.trim()) {
+    throw createError({ statusCode: 400, statusMessage: 'Judul artikel wajib diisi.' })
+  }
+  const trimmed = title.trim()
+  if (trimmed.length > 160) {
+    throw createError({ statusCode: 400, statusMessage: 'Judul artikel maksimal 160 karakter.' })
+  }
+  return trimmed
+}
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120)
+}
+
+export function validatePostSlug(slug: unknown, fallbackTitle?: string): string {
+  const raw = typeof slug === 'string' && slug.trim() ? slug.trim() : fallbackTitle || ''
+  const normalized = slugify(raw)
+  if (!normalized || normalized.length < 2) {
+    throw createError({ statusCode: 400, statusMessage: 'Slug URL artikel tidak valid (minimal 2 karakter alfanumerik).' })
+  }
+  return normalized
+}
+
+export function validateOptionalText(val: unknown, fieldName: string, maxLen: number): string | null {
+  if (val === null || val === undefined || typeof val !== 'string' || !val.trim()) {
+    return null
+  }
+  const trimmed = val.trim()
+  if (trimmed.length > maxLen) {
+    throw createError({ statusCode: 400, statusMessage: `${fieldName} maksimal ${maxLen} karakter.` })
+  }
+  return trimmed
+}
+
+export function validatePostStatus(status: unknown): 'draft' | 'published' {
+  if (status === 'published') return 'published'
+  return 'draft'
+}
+
+export function validateProductIds(ids: unknown): number[] {
+  if (!Array.isArray(ids)) return []
+  const seen = new Set<number>()
+  const result: number[] = []
+  for (const item of ids) {
+    const num = Number(item)
+    if (Number.isInteger(num) && num > 0 && !seen.has(num)) {
+      seen.add(num)
+      result.push(num)
+    }
+  }
+  return result
+}

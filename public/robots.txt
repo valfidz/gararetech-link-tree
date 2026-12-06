@@ -1,2 +1,6 @@
 User-Agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /api/admin
+
+Sitemap: https://gararetech.web.id/sitemap.xml

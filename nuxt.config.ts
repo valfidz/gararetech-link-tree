@@ -9,7 +9,7 @@ export default defineNuxtConfig({
   // preventing Vite/Nitro from inlining sensitive build-time environment variables.
   runtimeConfig: {
     public: {
-      siteUrl: process.env.SITE_URL || 'http://localhost:3000'
+      siteUrl: process.env.SITE_URL || 'https://gararetech.web.id'
     }
   },
   app: {
