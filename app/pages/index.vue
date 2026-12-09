@@ -219,9 +219,14 @@ const toggleCategory = (id: number) => {
 // Meta Tags & SEO Preview (FR-P6)
 const config = useRuntimeConfig()
 const siteUrl = (config.public.siteUrl || 'https://gararetech.web.id').replace(/\/+$/, '')
-const pageTitle = computed(() => profile.value?.brandName ? `${profile.value.brandName} — Rekomendasi Link Affiliate` : 'Katalog Link Affiliate')
-const pageDescription = computed(() => profile.value?.bio || 'Kumpulan rekomendasi link produk affiliate pilihan terkurasi.')
-const ogImage = computed(() => profile.value?.avatarUrl || '/logo-profile.png')
+const pageTitle = computed(() => profile.value?.brandName ? `${profile.value.brandName} — Rekomendasi Gadget & Aksesoris` : 'Katalog Gadget & Aksesoris')
+const pageDescription = computed(() => profile.value?.bio || 'Kumpulan rekomendasi link gadget pilihan terkurasi.')
+const toAbsoluteUrl = (url?: string | null) => {
+  if (!url) return `${siteUrl}/logo-profile.png`
+  if (/^https?:\/\//i.test(url)) return url
+  return `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`
+}
+const ogImage = computed(() => toAbsoluteUrl(profile.value?.avatarUrl))
 
 useHead({
   title: pageTitle,

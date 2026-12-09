@@ -1,4 +1,30 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+const DEFAULT_SITE_URL = 'https://gararetech.web.id'
+// Domain preview platform (Netlify/Vercel) tidak boleh dipakai sebagai canonical URL,
+// karena akan membuat Google mengindeks alamat preview alih-alih domain produksi.
+const PREVIEW_HOST_RE = /(^|\.)(netlify\.app|netlify\.com|vercel\.app|pages\.dev)$/i
+
+function resolveSiteUrl(): string {
+  const raw = (process.env.SITE_URL || '').trim()
+  if (!raw) return DEFAULT_SITE_URL
+
+  try {
+    const url = new URL(raw)
+    if (PREVIEW_HOST_RE.test(url.hostname)) {
+      console.warn(
+        `[nuxt.config] SITE_URL="${raw}" adalah domain preview platform. ` +
+          `Canonical URL memakai ${DEFAULT_SITE_URL}. Set SITE_URL ke domain produksi untuk menghilangkan peringatan ini.`
+      )
+      return DEFAULT_SITE_URL
+    }
+    return `${url.origin}${url.pathname.replace(/\/+$/, '')}`
+  } catch {
+    console.warn(`[nuxt.config] SITE_URL="${raw}" bukan URL valid. Memakai ${DEFAULT_SITE_URL}.`)
+    return DEFAULT_SITE_URL
+  }
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
@@ -9,7 +35,7 @@ export default defineNuxtConfig({
   // preventing Vite/Nitro from inlining sensitive build-time environment variables.
   runtimeConfig: {
     public: {
-      siteUrl: process.env.SITE_URL || 'https://gararetech.web.id'
+      siteUrl: resolveSiteUrl()
     }
   },
   app: {
